@@ -1,9 +1,11 @@
 const express = require("express");
 
 const prisma = require("../prisma");
-const { message } = require("antd");
+
 
 const router = express.Router();
+
+const authMiddleware = require("../middleware/authMiddleware");
 
 router.get("/test", (req, res) =>{
     res.json({
@@ -29,11 +31,11 @@ router.get("/", async(req, res)=>{
   }
 });
 
-router.post("/" , async(req, res)=>{
+router.post("/", authMiddleware , async(req, res)=>{
     try {
-        const { roadname, location, issueType, description} = req.body;
+        const { roadName, location, issueType, description} = req.body;
 
-        if(!roadname || !location || !issueType || !description){
+        if(!roadName || !location || !issueType || !description){
             return res.status(400).json({
                 success: false,
                 message: "please fill all the needed information"
@@ -46,14 +48,14 @@ router.post("/" , async(req, res)=>{
                 location, 
                 issueType, 
                 description,
-                reporterId: 1,
+                reporterId: req.user.userId,
             },
         });
 
         return res.status(201).json({
             success:true,
             message:"road Report successfully submitted", 
-            reports
+            report
         });
     } catch (error) {
         console.error("Create Road Report Error", error);

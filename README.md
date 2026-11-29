@@ -59,5 +59,6 @@ Create a `.env` file in the project root:
 
 ```env
 DATABASE_URL="postgresql://postgres:postgres@localhost:5433/Batokhula_db"
-JWT_SECRET="cc8efc6d3196e228122507353980895f9917ca5e2bd174eb4160f3f42dcc0c66de3618f056537ea29f78066680f7de125fab2c5d5a461f73952ba7609d9d2492"
-ADMIN_PASSWORD="Admin@123"
+DATABASE_URL="postgresql://USERNAME:PASSWORD@localhost:5433/Batokhula_db"
+JWT_SECRET="your_jwt_secret_here"
+ADMIN_PASSWORD="your_admin_password_here"
