@@ -14,17 +14,26 @@ router.get("/test", (req, res) =>{
     });
 });
 
-router.get("/", async(req, res)=>{
+router.get("/my-reports", authMiddleware, async(req, res)=>{
   try {
-    const reports = await prisma.roadReport.findMany();
-    res.json({
+
+    const userId = req.user.userId;
+     
+    const reports = await prisma.roadReport.findMany({
+        where:{
+            reporterId:userId
+        },
+    });
+    return res.json({
         success:true,
         reports,
     });
 
 
   } catch (error) {
-    res.status(500).json({
+    console.log("Fetched My  Report Error", error);
+    return res.status(500).json({   /// HTTp 500 means interval error eg: the backend couldnot compare with database 
+
         success:false,
         message:"Road Reports fetch unsuccessfully"
     });
@@ -33,7 +42,7 @@ router.get("/", async(req, res)=>{
 
 router.post("/", authMiddleware , async(req, res)=>{
     try {
-        const { roadName, location, issueType, description} = req.body;
+        const { roadName, location, issueType, description, lat, lng} = req.body;
 
         if(!roadName || !location || !issueType || !description){
             return res.status(400).json({
@@ -49,6 +58,8 @@ router.post("/", authMiddleware , async(req, res)=>{
                 issueType, 
                 description,
                 reporterId: req.user.userId,
+                lat: lat ? Number(lat) : null,
+                lng: lng ? Number(lng): null,
             },
         });
 
