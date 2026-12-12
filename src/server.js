@@ -1,22 +1,27 @@
 const prisma = require("./prisma");
 
-
 const express = require("express");
 const cors = require("cors");
-const { message } = require("antd");
+
 require("dotenv").config();
 
 const app = express();
 
-app.use(cors({ origin: "http://localhost:3000" }));
+const allowedOrigins = [
+  "http://localhost:3000",
+  process.env.FRONTEND_URL,
+].filter(Boolean);
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+  }),
+);
 app.use(express.json());
 
 const authRoute = require("./routes/auth");
 
-
-
 const roadReportsRouter = require("./routes/roadReports");
-
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({
@@ -25,19 +30,19 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-app.get("/api/db_check", async(req, res) => {
-  try{
+app.get("/api/db_check", async (req, res) => {
+  try {
     await prisma.$connect();
     res.status(200).json({
-      success: true, 
-      message: "Database connected successfully"
+      success: true,
+      message: "Database connected successfully",
     });
-  }catch(error){
-      console.log("Database connection Failed", error);
-       res.status(500).json({
-        success: false,
-        message: "Database connection Failed"
-       });
+  } catch (error) {
+    console.log("Database connection Failed", error);
+    res.status(500).json({
+      success: false,
+      message: "Database connection Failed",
+    });
   }
 });
 
