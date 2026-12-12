@@ -2,7 +2,7 @@ const express = require("express");
 
 const bcryptjs = require("bcryptjs");
 const prisma = require("../prisma");
-const { message } = require("antd");
+
 const router = express.Router();
 
 const jwt = require("jsonwebtoken");
